@@ -19,6 +19,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +33,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.stopscroll.app.service.ServicePermissions
 import com.stopscroll.app.ui.components.AccessibilityDisclosureDialog
+import com.stopscroll.app.ui.components.AccessibilityGuideDialog
 import com.stopscroll.app.ui.components.FrictionChallengeDialog
 import com.stopscroll.app.ui.components.PrivacyPolicyDialog
 import com.stopscroll.app.ui.components.RestrictedSettingsGuideDialog
@@ -93,10 +95,22 @@ private fun StopScrollRoot(viewModel: MainViewModel) {
     val context = androidx.compose.ui.platform.LocalContext.current
 
     var showAccessibilityDisclosure by remember { mutableStateOf(false) }
+    var showAccessibilityGuide by remember { mutableStateOf(false) }
     var showUsageDisclosure by remember { mutableStateOf(false) }
     var showPrivacyPolicy by remember { mutableStateOf(false) }
     var showRestrictedGuide by remember { mutableStateOf(false) }
     var pendingPauseChallenge by remember { mutableStateOf(false) }
+    var previousAccessibilityState by remember { mutableStateOf(accessibilityEnabled) }
+    var showEnabledSuccessBanner by remember { mutableStateOf(false) }
+
+    LaunchedEffect(accessibilityEnabled) {
+        if (!previousAccessibilityState && accessibilityEnabled) {
+            showEnabledSuccessBanner = true
+        } else if (!accessibilityEnabled) {
+            showEnabledSuccessBanner = false
+        }
+        previousAccessibilityState = accessibilityEnabled
+    }
 
     StopScrollTheme(themePreference = prefs.themePreference) {
         if (!prefs.onboardingCompleted) {
@@ -138,13 +152,20 @@ private fun StopScrollRoot(viewModel: MainViewModel) {
                             HomeScreen(
                                 prefs = prefs,
                                 accessibilityEnabled = accessibilityEnabled,
+                                showEnabledSuccessBanner = showEnabledSuccessBanner,
                                 blockedToday = blockedToday,
                                 savedSecondsToday = savedSecondsToday,
                                 streakDays = streakDays,
                                 focusMinutesToday = focusMinutesToday,
                                 nowMillis = nowMillis,
                                 onRequestEnableAccessibility = { showAccessibilityDisclosure = true },
+                                onOpenAccessibilityDirectly = {
+                                    ServicePermissions.openAccessibilitySettings(context, showGuideToast = true)
+                                },
+                                onShowAccessibilityGuide = { showAccessibilityGuide = true },
                                 onShowRestrictedGuide = { showRestrictedGuide = true },
+                                onRefreshStatus = { viewModel.refreshPermissions() },
+                                onDismissEnabledBanner = { showEnabledSuccessBanner = false },
                                 onToggleGlobal = { enable ->
                                     if (!enable && viewModel.isStrictLocked()) {
                                         pendingPauseChallenge = true
@@ -240,6 +261,25 @@ private fun StopScrollRoot(viewModel: MainViewModel) {
                     ServicePermissions.openAccessibilitySettings(context)
                 },
                 onDecline = { showAccessibilityDisclosure = false }
+            )
+        }
+
+        if (showAccessibilityGuide) {
+            AccessibilityGuideDialog(
+                disclosureAccepted = prefs.accessibilityDisclosureAccepted,
+                onOpenSettings = {
+                    showAccessibilityGuide = false
+                    if (prefs.accessibilityDisclosureAccepted) {
+                        ServicePermissions.openAccessibilitySettings(context, showGuideToast = true)
+                    } else {
+                        showAccessibilityDisclosure = true
+                    }
+                },
+                onOpenRestrictedGuide = {
+                    showAccessibilityGuide = false
+                    showRestrictedGuide = true
+                },
+                onDismiss = { showAccessibilityGuide = false }
             )
         }
 

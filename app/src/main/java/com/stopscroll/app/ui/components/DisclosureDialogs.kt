@@ -197,6 +197,79 @@ fun PrivacyPolicyDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
+fun AccessibilityGuideDialog(
+    disclosureAccepted: Boolean,
+    onOpenSettings: () -> Unit,
+    onOpenRestrictedGuide: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                imageVector = Icons.Rounded.Shield,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        title = {
+            Text(
+                text = "How to Enable StopScroll",
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = "For your security, Android requires you to turn on Accessibility manually. StopScroll cannot enable it on your behalf.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        DisclosureBullet(
+                            if (disclosureAccepted) "1. ✓ Accessibility disclosure accepted."
+                            else "1. Tap \"Open Settings\" and accept the Accessibility disclosure."
+                        )
+                        DisclosureBullet("2. In Android Accessibility Settings, tap \"Downloaded apps\" (or \"Installed apps\" on Samsung).")
+                        DisclosureBullet("3. Tap \"StopScroll Feed Blocker\".")
+                        DisclosureBullet("4. Toggle \"Use StopScroll Feed Blocker\" ON and tap \"Allow\".")
+                        DisclosureBullet("5. Return to StopScroll — this guide clears automatically once active!")
+                    }
+                }
+                Text(
+                    text = "Menu names vary slightly by phone (Pixel: Downloaded apps, Samsung: Installed apps, Xiaomi/OnePlus: Downloaded services).",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(onClick = onOpenRestrictedGuide) {
+                    Text("Seeing \"Restricted setting\"? Tap for help")
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = onOpenSettings) {
+                Text(if (disclosureAccepted) "Open Settings" else "Review & Open")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Later")
+            }
+        }
+    )
+}
+
+@Composable
 fun RestrictedSettingsGuideDialog(
     onOpenAppInfo: () -> Unit,
     onDismiss: () -> Unit

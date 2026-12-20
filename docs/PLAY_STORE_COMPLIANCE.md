@@ -18,6 +18,7 @@ This document maps every 2026 Google Play Store policy requirement directly to S
 | **No `BIND_DEVICE_ADMIN`** | Omitted | Strict Mode uses voluntary Hold/Phrase/PIN friction only |
 | **No Unnecessary Foreground Service** | Omitted | Zero `specialUse` FGS policy risk |
 | **Narrow Accessibility Scope** | Enforced | `packageNames` filtered in XML; `AccessibilityNodeAdapter` ignores messages, passwords, and non-URL text |
+| **Manual User Activation** | Enforced | No attempt to auto-enable Accessibility (`WRITE_SECURE_SETTINGS` omitted); persistent in-app checklist + step-by-step dialog + brief guiding Toast guide the user until enabled |
 
 ---
 

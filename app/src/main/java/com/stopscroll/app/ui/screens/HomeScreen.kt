@@ -17,7 +17,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shield
@@ -51,17 +55,23 @@ import com.stopscroll.app.ui.theme.SageEmerald
 import com.stopscroll.app.ui.theme.WarmAmber
 import java.time.ZonedDateTime
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     prefs: AppPreferences,
     accessibilityEnabled: Boolean,
+    showEnabledSuccessBanner: Boolean,
     blockedToday: Int,
     savedSecondsToday: Int,
     streakDays: Int,
     focusMinutesToday: Int,
     nowMillis: Long,
     onRequestEnableAccessibility: () -> Unit,
+    onOpenAccessibilityDirectly: () -> Unit,
+    onShowAccessibilityGuide: () -> Unit,
     onShowRestrictedGuide: () -> Unit,
+    onRefreshStatus: () -> Unit,
+    onDismissEnabledBanner: () -> Unit,
     onToggleGlobal: (Boolean) -> Unit,
     onTogglePlatform: (PlatformRule) -> Unit,
     onStartQuickFocus: (Int) -> Unit,
@@ -116,9 +126,11 @@ fun HomeScreen(
             }
         }
 
-        // Setup Banner if Accessibility not enabled
+        // Persistent Guided Accessibility Setup Card — stays visible until Accessibility is enabled
         if (!accessibilityEnabled) {
             item {
+                val disclosureDone = prefs.accessibilityDisclosureAccepted
+                val currentStepLabel = if (disclosureDone) "Step 2 of 3" else "Step 1 of 3"
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f),
@@ -129,32 +141,120 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Row(
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Warning,
-                                contentDescription = null,
-                                tint = WarmAmber
-                            )
-                            Text(
-                                text = "One Step Left: Enable Blocking Service",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Warning,
+                                    contentDescription = null,
+                                    tint = WarmAmber
+                                )
+                                Text(
+                                    text = "Finish Setup: Enable Accessibility",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            StatusPill(text = currentStepLabel, color = WarmAmber)
                         }
                         Text(
-                            text = "Grant the Android Accessibility permission after reviewing the disclosure so StopScroll can detect Shorts & Reels locally.",
+                            text = "For your security, Android requires you to turn this toggle on manually — StopScroll cannot enable it for you. This guide stays here until it is active.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = onRequestEnableAccessibility) {
-                                Text("Enable Now")
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                SetupStepRow(
+                                    done = disclosureDone,
+                                    text = "Accept the Accessibility Service disclosure"
+                                )
+                                SetupStepRow(
+                                    done = false,
+                                    text = "Open Settings → Downloaded apps → StopScroll Feed Blocker"
+                                )
+                                SetupStepRow(
+                                    done = false,
+                                    text = "Toggle \"Use StopScroll Feed Blocker\" ON & tap Allow"
+                                )
+                            }
+                        }
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Button(
+                                onClick = {
+                                    if (disclosureDone) onOpenAccessibilityDirectly()
+                                    else onRequestEnableAccessibility()
+                                }
+                            ) {
+                                Text(if (disclosureDone) "Open Settings" else "Review & Enable")
+                            }
+                            OutlinedButton(onClick = onShowAccessibilityGuide) {
+                                Text("Step-by-step guide")
+                            }
+                            TextButton(onClick = onRefreshStatus) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.size(4.dp))
+                                Text("Check status")
                             }
                             TextButton(onClick = onShowRestrictedGuide) {
                                 Text("Sideload help?")
                             }
+                        }
+                    }
+                }
+            }
+        } else if (showEnabledSuccessBanner) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = SageEmerald.copy(alpha = 0.14f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = SageEmerald
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Accessibility Active — You're Protected!",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = "Shorts & Reels are blocked. Regular YouTube videos stay allowed.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        TextButton(onClick = onDismissEnabledBanner) {
+                            Text("OK")
                         }
                     }
                 }
@@ -421,5 +521,29 @@ fun HomeScreen(
         }
 
         item { Spacer(Modifier.height(12.dp)) }
+    }
+}
+
+@Composable
+private fun SetupStepRow(done: Boolean, text: String) {
+    Row(
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Icon(
+            imageVector = if (done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+            contentDescription = null,
+            tint = if (done) SageEmerald else WarmAmber,
+            modifier = Modifier
+                .padding(top = 1.dp)
+                .size(16.dp)
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            fontWeight = if (done) FontWeight.Normal else FontWeight.Medium
+        )
     }
 }
