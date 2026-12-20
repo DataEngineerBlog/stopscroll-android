@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Shield silhouette -->
+    <path
+        android:fillColor="#6EE7B7"
+        android:pathData="M54,26L33,35v17c0,14.2 9,26.8 21,31c12,-4.2 21,-16.8 21,-31V35L54,26z" />
+    <!-- Inner shield cutout -->
+    <path
+        android:fillColor="#0F2E2B"
+        android:pathData="M54,32L38,39v13c0,10.9 6.8,20.7 16,24.4c9.2,-3.7 16,-13.5 16,-24.4V39L54,32z" />
+    <!-- Pause / Stop bars symbolizing breaking the scroll loop -->
+    <path
+        android:fillColor="#6EE7B7"
+        android:pathData="M46,44h5v20h-5zM57,44h5v20h-5z" />
+</vector>

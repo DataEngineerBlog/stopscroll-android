@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StopScroll</string>
+    <string name="tile_label">StopScroll</string>
+    <string name="accessibility_service_label">StopScroll Feed Blocker</string>
+    <string name="accessibility_service_summary">Blocks YouTube Shorts, Reels, and short-form feeds while keeping normal YouTube videos and messages usable.</string>
+    <string name="accessibility_service_description">StopScroll uses the Android AccessibilityService API strictly to detect when you open short-form video feeds (such as YouTube Shorts, Instagram Reels, TikTok, Facebook Reels, and Snapchat Spotlight) in apps you choose to protect, and exits them or opens a mindful pause screen. Normal YouTube videos, search, subscriptions, and private messages remain accessible. Only UI container identifiers are checked locally in memory. No personal text, messages, passwords, or keystrokes are read, stored, or transmitted — StopScroll has no Internet permission.</string>
+    <string name="notification_channel_focus">Focus Sessions</string>
+    <string name="notification_channel_focus_desc">Alerts when a Focus or Pomodoro session finishes.</string>
+</resources>
