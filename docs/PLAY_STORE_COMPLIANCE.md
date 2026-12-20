@@ -34,13 +34,15 @@ Go to **Play Console → App content → Accessibility API**:
 - **Does it collect or share personal/sensitive user data?**
   > **No.** StopScroll has NO `INTERNET` permission. Container view IDs, selected tab labels, and browser URL bar strings are inspected purely in memory and never logged, stored, or transmitted off-device.
 
-### B. Required Review Demo Video Script (YouTube Unlisted Link)
-Record a clean 45–60 second screen recording showing:
-1. Fresh install launching `OnboardingScreen`.
-2. Tapping **Review Disclosure & Enable** to open the **Accessibility Service Disclosure** popup (pause 5 seconds so reviewers can read every line!).
-3. Tapping **Agree & Open Settings**, navigating to **Accessibility → StopScroll Feed Blocker**, and toggling it ON.
-4. Opening **YouTube**, playing a **normal long-form video** (proving it stays open and plays uninterrupted!).
-5. Tapping **YouTube Shorts** and showing StopScroll immediately exiting back out while regular YouTube stays usable.
+### B. Required Review Demo Video (YouTube Unlisted Link)
+
+A real **41-second, 1080×2424 screen recording** captured on a Pixel 9a emulator is included at [`docs/media/stopscroll_play_store_demo.mp4`](media/stopscroll_play_store_demo.mp4). It demonstrates:
+1. Fresh install launching `OnboardingScreen` (Slides 1–3).
+2. Tapping **Review Disclosure & Enable** to open the **Accessibility Service Disclosure** popup (held for 6.5s so reviewers can read every line).
+3. Tapping **Agree & Open Settings**, opening **StopScroll Feed Blocker** under **Accessibility → Downloaded apps**, toggling it ON, and tapping **Allow**.
+4. Returning to **StopScroll Home** showing **Shield Active** (`✓ Normal YT Allowed`), followed by **Rules**, **Focus**, **Insights**, and the **Google Play Compliance Summary** in **Settings**.
+
+> **Optional final clip before Play Store submission:** Append a ~10-second clip recorded on a physical phone signed into YouTube showing a normal long-form video playing uninterrupted, then tapping **Shorts** and being exited back out. Upload the combined MP4 as **Unlisted** on YouTube and paste the link into the Play Console Accessibility declaration form.
 
 ### C. Data Safety Form
 - **Does your app collect or share any required user data types?** → **No**
